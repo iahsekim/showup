@@ -22,7 +22,7 @@
   #auth p{margin:0;color:var(--mute)}#auth .err{color:#d6301a;min-height:1.2em}
   #auth .sw{border:0;background:none;color:var(--mute);text-decoration:underline}`;
   document.head.appendChild(st);
-  const wrap = document.createElement('div'); wrap.id = 'auth'; wrap.innerHTML = `<form autocomplete="on">
+  const wrap = document.createElement('div'); wrap.id = 'auth'; wrap.innerHTML = `<form autocomplete="on" method="post" action="/">
     <h1>Show <b>Up</b></h1><p id="aMsg">Sign in.</p>
     <input id="aName" name="username" autocomplete="username" placeholder="Name your crew will see" maxlength="30" required>
     <input id="aPw" name="password" type="password" autocomplete="current-password" placeholder="Password" minlength="6" required>
@@ -118,7 +118,8 @@
     try { cfg = await (await fetch('/api/config', { cache: 'no-store' })).json() } catch (e) { cfg = {} }
     if (cfg.storage !== 'netlify') { onLocal && onLocal('Saved on this phone (server not reachable)'); return }
     const start = (uid, name) => {
-      wrap.classList.remove('on');
+      // Taking the sign-in form out of the page (not just hiding it) is what makes iPhone offer to save the password.
+      wrap.classList.remove('on'); wrap.remove();
       const a = { db: makeDb(), user: makeUser(uid, name), sample: makeSample(), assets, downloads };
       window.claude = Object.freeze({ use: async n => a[n] ?? null });
       startCloud();
