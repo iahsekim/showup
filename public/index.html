@@ -840,11 +840,13 @@ Return only JSON: {"options":[{"name":"","portion":"","kcal":0,"p":0}]}`,{modelT
 function exportJSON(){return JSON.stringify({app:'show-up',version:1,exported:new Date().toISOString(),set:S.set,plan:S.plan,days:S.days,recipes:S.recipes||{},foods:S.foods||{}})}
 async function importData(txt){const n=$('#impNote');let d;try{d=JSON.parse(String(txt||'').trim())}catch(e){n.textContent='That is not a Show Up export.';return}
   if(d?.app!=='show-up'||!d.days){n.textContent='That is not a Show Up export.';return}
+  let up=0;const fixImg=async o=>{if(!o||typeof o.img!=='string'||!o.img.startsWith('data:'))return;if(!assets){delete o.img;return}try{o.img=(await assets.upload(await (await fetch(o.img)).blob())).id;up++}catch(e){delete o.img}};
+  n.textContent='Importing…';for(const v of Object.values(d.days)){for(const m of v.meals||[])await fixImg(m);for(const x of v.sessions||[]){await fixImg(x.photo);await fixImg(x.proof)}}
   const keys=[];Object.entries(d.days||{}).forEach(([k,v])=>{const cur=S.days[k];if(!cur){S.days[k]=v}else{const ids=new Set((cur.meals||[]).map(m=>m.id)),sids=new Set((cur.sessions||[]).map(x=>x.id));
     cur.meals=[...(cur.meals||[]),...(v.meals||[]).filter(m=>!ids.has(m.id))];cur.sessions=[...(cur.sessions||[]),...(v.sessions||[]).filter(x=>!sids.has(x.id))];['weight','waist','acts','walk'].forEach(f=>{if(cur[f]==null&&v[f]!=null)cur[f]=v[f]})}keys.push('d-'+k)});
   if(d.set)S.set={...S.set,...d.set};if(d.plan?.order)S.plan=d.plan;Object.assign(S.recipes,d.recipes||{});Object.assign(S.foods,d.foods||{});
   save('settings');save('plan');keys.forEach(k=>save(k));Object.keys(d.recipes||{}).forEach(k=>save('r-'+k));Object.keys(d.foods||{}).forEach(k=>save('f-'+k));
-  n.textContent=`Imported ${keys.length} days, ${Object.keys(d.recipes||{}).length} recipes and ${Object.keys(d.foods||{}).length} foods. Photos from the Claude version do not carry over.`;$('#impText').value='';render()}
+  n.textContent=`Imported ${keys.length} days, ${Object.keys(d.recipes||{}).length} recipes and ${Object.keys(d.foods||{}).length} foods. ${up?`Copied ${up} photos.`:''}`;$('#impText').value='';render()}
 async function exportData(copy){const j=exportJSON(),n=$('#expNote'),kb=Math.round(j.length/1024);
   if(!copy){try{const d=await claude.use('downloads');if(d){await d.save({filename:`show-up-export-${dk()}.json`,data:new Blob([j],{type:'application/json'})});if(n)n.textContent=`Saved (${kb} KB, ${Object.keys(S.days).length} days).`;return}}catch(e){}}
   try{await navigator.clipboard.writeText(j);if(n)n.textContent=`Copied ${kb} KB to the clipboard. Paste it into the new app's Import box.`}catch(e){if(n)n.textContent='Could not save or copy. Try the other button.'}}
