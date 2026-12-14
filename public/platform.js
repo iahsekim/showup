@@ -23,14 +23,14 @@
   #auth .sw{border:0;background:none;color:var(--mute);text-decoration:underline}`;
   document.head.appendChild(st);
   const wrap = document.createElement('div'); wrap.id = 'auth'; wrap.innerHTML = `<form autocomplete="on">
-    <h1>Show <b>Up</b></h1><p id="aMsg">Create your account.</p>
+    <h1>Show <b>Up</b></h1><p id="aMsg">Sign in.</p>
     <input id="aName" name="username" autocomplete="username" placeholder="Name your crew will see" maxlength="30" required>
-    <input id="aPw" name="password" type="password" autocomplete="new-password" placeholder="Password (6+ characters)" minlength="6" required>
-    <button class="pri" id="aGo" type="submit">Create account</button>
-    <button class="sw" id="aSw" type="button">I already have an account</button>
+    <input id="aPw" name="password" type="password" autocomplete="current-password" placeholder="Password" minlength="6" required>
+    <button class="pri" id="aGo" type="submit">Sign in</button>
+    <button class="sw" id="aSw" type="button">New here? Create an account</button>
     <p class="err" id="aErr"></p></form>`;
-  let mode = 'signup';
-  const setMode = m => { mode = m; $('#aMsg').textContent = m === 'signup' ? 'Create your account.' : 'Sign in.'; $('#aGo').textContent = m === 'signup' ? 'Create account' : 'Sign in'; $('#aSw').textContent = m === 'signup' ? 'I already have an account' : 'Create a new account'; $('#aPw').autocomplete = m === 'signup' ? 'new-password' : 'current-password'; $('#aErr').textContent = '' };
+  let mode = 'login';
+  const setMode = m => { mode = m; $('#aMsg').textContent = m === 'signup' ? 'Create your account.' : 'Sign in.'; $('#aGo').textContent = m === 'signup' ? 'Create account' : 'Sign in'; $('#aSw').textContent = m === 'signup' ? 'I already have an account' : 'New here? Create an account'; $('#aPw').autocomplete = m === 'signup' ? 'new-password' : 'current-password'; $('#aErr').textContent = '' };
 
   // ---------- adapters ----------
   const snap = (id, data) => ({ id, exists: data != null, data: () => (data == null ? undefined : data) });
@@ -125,7 +125,7 @@
     };
     if (token) { try { const me = await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'me' }) }); return start(me.uid, me.name) } catch (e) { if (e.status !== 401) { onLocal && onLocal('Offline, saved on this phone'); return } } }
     document.body.appendChild(wrap); wrap.classList.add('on');
-    if (/^#join-/.test(location.hash)) $('#aMsg').textContent = 'Create an account to join the challenge.';
+    if (/^#join-/.test(location.hash)) $('#aMsg').textContent = 'Sign in, or create an account, to join the challenge.';
     $('#aSw').onclick = () => setMode(mode === 'signup' ? 'login' : 'signup');
     wrap.querySelector('form').onsubmit = async e => {
       e.preventDefault(); $('#aErr').textContent = ''; $('#aGo').disabled = true;
